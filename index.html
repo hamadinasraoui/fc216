@@ -1,168 +1,341 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC216 | Sports Arena</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FC216 - Compétitions</title>
 <style>
+:root{--red:#e32636;--bg:#101014;--panel:#1b1b22;--muted:#aaa}
 *{box-sizing:border-box}
-body{margin:0;background:#101014;color:#fff;font-family:Arial,sans-serif}
-header{background:#19191f;padding:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e50924}
-.logo{font-size:28px;font-weight:900;color:#ed1833}
-.logo span{color:#fff}
-.balance{background:#292930;padding:10px;border-radius:9px;color:#ffcf45;font-weight:bold}
-nav{display:flex;justify-content:space-around;background:#202027;padding:15px 4px;position:sticky;top:0}
-nav button{background:none;border:0;color:#bbb;font-size:13px;cursor:pointer}
-nav button.active{color:#ff263f;font-weight:bold}
-main{padding:16px;max-width:850px;margin:auto}
-.hero{background:linear-gradient(120deg,#8e0015,#ed1833);padding:25px;border-radius:15px;margin:12px 0 20px}
-.hero h1{font-size:28px;margin:0 0 10px}
-.hero p{line-height:1.5;color:#ffe2e5}
-.section-title{font-size:20px;margin:25px 0 14px}
-.card{background:#202027;border:1px solid #34343d;border-radius:13px;padding:16px;margin-bottom:14px}
-.match{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.team{text-align:center;flex:1;font-weight:bold}
-.team small{display:block;color:#aaa;margin-top:7px}
-.vs{color:#f32b46;font-weight:bold}
-.question{font-weight:bold;line-height:1.5;margin-bottom:14px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.choice{padding:13px;background:#303039;border:1px solid #484851;color:white;border-radius:9px;cursor:pointer}
-.choice.selected{border-color:#ff263f;background:#541421}
-.primary{width:100%;padding:14px;border:0;border-radius:9px;background:#ed1833;color:white;font-weight:bold;margin-top:13px;cursor:pointer}
-.secondary{background:#36363f}
-.small{font-size:12px;color:#aaa;line-height:1.6}
-.page{display:none}
-.page.active{display:block}
-.stat{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #393942}
-footer{text-align:center;color:#777;padding:25px;font-size:12px}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{background:#17171d;padding:18px 5%;border-bottom:2px solid var(--red);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:27px;font-weight:900;color:var(--red)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{background:var(--red);color:white;border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer}
+button.secondary{background:#34343d}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.hero{background:linear-gradient(120deg,#291116,#191920);padding:35px 22px;border-radius:14px;border:1px solid #48232a}
+.hero h1{font-size:32px;margin:0 0 10px}
+.red{color:var(--red)}
+.panel{background:var(--panel);padding:20px;border-radius:12px;margin:18px 0;border:1px solid #303039}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 14px;background:#101014;color:white;border:1px solid #444;border-radius:7px;font-size:15px}
+label{color:#ddd;font-size:14px}
+h2{font-size:21px}
+.small{color:var(--muted);font-size:13px;line-height:1.6}
+.card{background:#24242d;padding:16px;border-radius:9px;margin:12px 0}
+.option{display:block;background:#30303a;padding:13px;border-radius:7px;margin:8px 0;cursor:pointer}
+.option input{width:auto;margin:0 8px 0 0}
+#message{padding:12px;border-radius:8px;margin:12px 0;display:none}
+#message.ok{display:block;background:#123b29}
+#message.err{display:block;background:#491b20}
+.hidden{display:none!important}
+footer{text-align:center;color:#888;padding:30px;font-size:13px}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">FC<span>216</span></div>
- <div class="balance">★ <span id="balance">10 000</span> PTS</div>
+  <div class="logo">FC216</div>
+  <nav>
+    <button class="secondary" onclick="showSection('home')">Accueil</button>
+    <button class="secondary" onclick="showSection('competitions')">Compétitions</button>
+    <button class="secondary" onclick="showSection('account')">Mon compte</button>
+  </nav>
 </header>
-<nav>
- <button class="active" onclick="showPage('home',this)">Accueil</button>
- <button onclick="showPage('games',this)">Défis</button>
- <button onclick="showPage('ranking',this)">Classement</button>
- <button onclick="showPage('profile',this)">Profil</button>
-</nav>
+
 <main>
-<section id="home" class="page active">
- <div class="hero">
-  <h1>Bienvenue sur FC216</h1>
-  <p>Le sport, les défis et la compétition réunis dans une seule plateforme.</p>
-  <strong>10 000 points virtuels offerts !</strong>
- </div>
- <h2 class="section-title">🏆 Défis du moment</h2>
- <div class="card">
-  <div class="match">
-   <div class="team">⚽ Real Madrid<small>Espagne</small></div>
-   <div class="vs">VS</div>
-   <div class="team">Barcelona<small>Espagne</small></div>
-  </div>
-  <button class="primary" onclick="showPage('games',document.querySelectorAll('nav button')[1])">Voir les défis</button>
- </div>
- <div class="card">
-  <h3>🎯 Votre objectif</h3>
-  <p class="small">Participez aux quiz sportifs et accumulez des points virtuels.</p>
- </div>
-</section>
+  <div id="message"></div>
 
-<section id="games" class="page">
- <h2 class="section-title">⚽ Quiz sportifs</h2>
- <div class="card">
-  <div class="question">Qui a remporté la Coupe du monde 2022 ?</div>
-  <div class="choices">
-   <button class="choice" onclick="select(this,'a')">France</button>
-   <button class="choice" onclick="select(this,'b')">Argentine</button>
-   <button class="choice" onclick="select(this,'c')">Brésil</button>
-   <button class="choice" onclick="select(this,'d')">Allemagne</button>
-  </div>
-  <button class="primary" onclick="answer()">Valider ma réponse</button>
-  <p class="small" id="result"></p>
- </div>
- <div class="card">
-  <h3>🏅 Règles</h3>
-  <p class="small">Une bonne réponse rapporte 100 points virtuels. Une mauvaise réponse ne retire aucun point.</p>
- </div>
-</section>
+  <section id="home">
+    <div class="hero">
+      <h1>Bienvenue sur <span class="red">FC216</span></h1>
+      <p>Participez à des compétitions de culture générale et de sport.</p>
+      <p class="small">Répondez aux questions, améliorez votre classement et gagnez des crédits virtuels.</p>
+      <button onclick="showSection('competitions')">Découvrir les compétitions</button>
+    </div>
+    <div class="panel">
+      <h2>Votre espace de compétition</h2>
+      <p>Un espace de quiz et de défis éducatifs.</p>
+      <p class="small">Les CRÉDITS sont virtuels. Ils n'ont aucune valeur monétaire et ne peuvent être ni achetés ni retirés.</p>
+    </div>
+  </section>
 
-<section id="ranking" class="page">
- <h2 class="section-title">🏆 Classement</h2>
- <div class="card">
-  <div class="stat"><span>🥇 Vous</span><strong id="rankpoints">10 000 PTS</strong></div>
-  <div class="stat"><span>🥈 Joueur démo</span><strong>9 500 PTS</strong></div>
-  <div class="stat"><span>🥉 Joueur démo 2</span><strong>8 800 PTS</strong></div>
- </div>
- <p class="small">Classement de démonstration. Les autres joueurs sont fictifs.</p>
-</section>
+  <section id="account" class="hidden">
+    <div class="panel" id="authPanel">
+      <h2>Connexion</h2>
+      <label>Adresse e-mail</label>
+      <input id="email" type="email" placeholder="Votre adresse e-mail">
+      <label>Mot de passe</label>
+      <input id="password" type="password" placeholder="Mot de passe">
+      <button onclick="signIn()">Se connecter</button>
+      <hr style="border-color:#333;margin:22px 0">
+      <h2>Créer un compte</h2>
+      <label>Nom d'utilisateur</label>
+      <input id="username" maxlength="24" placeholder="Votre pseudo">
+      <button onclick="signUp()">Créer mon compte</button>
+      <p class="small">Un e-mail de confirmation peut être nécessaire pour activer votre compte.</p>
+      <button class="secondary" onclick="resetPassword()">Mot de passe oublié ?</button>
+    </div>
 
-<section id="profile" class="page">
- <h2 class="section-title">👤 Mon profil</h2>
- <div class="card">
-  <div class="stat"><span>Nom</span><strong>Joueur FC216</strong></div>
-  <div class="stat"><span>Solde virtuel</span><strong id="profilepoints">10 000 PTS</strong></div>
-  <div class="stat"><span>Statut</span><strong>Débutant</strong></div>
-  <button class="primary secondary" onclick="resetGame()">Réinitialiser la démo</button>
- </div>
- <p class="small">FC216 est une simulation de divertissement. Les points n'ont aucune valeur monétaire et ne peuvent être achetés, vendus ou retirés.</p>
-</section>
+    <div class="panel hidden" id="profilePanel">
+      <h2>Mon profil</h2>
+      <p>E-mail : <strong id="profileEmail"></strong></p>
+      <p>Identifiant : <span id="profileName"></span></p>
+      <p>Mon solde : <strong class="red" id="credits">— CRÉDITS</strong></p>
+      <p class="small">Les crédits sont des unités virtuelles réservées aux activités de la plateforme.</p>
+      <button class="secondary" onclick="signOut()">Déconnexion</button>
+    </div>
+
+    <div class="panel hidden" id="adminPanel">
+      <h2 class="red">Administration</h2>
+      <p>Créer une compétition</p>
+      <label>Titre</label>
+      <input id="competitionTitle" placeholder="Titre de la compétition">
+      <label>Description</label>
+      <textarea id="competitionDescription" rows="3" placeholder="Description"></textarea>
+      <label>État</label>
+      <select id="competitionStatus">
+        <option value="draft">Brouillon</option>
+        <option value="published">Publier</option>
+      </select>
+      <button onclick="createCompetition()">Créer la compétition</button>
+      <p class="small">La création et la correction des questions nécessitent une configuration sécurisée supplémentaire. Les réponses correctes ne sont jamais enregistrées dans le navigateur.</p>
+    </div>
+  </section>
+
+  <section id="competitions" class="hidden">
+    <div class="panel">
+      <h2>Compétitions disponibles</h2>
+      <p class="small">Connectez-vous pour participer aux quiz.</p>
+      <button class="secondary" onclick="loadCompetitions()">Actualiser</button>
+      <div id="competitionList">Chargement...</div>
+    </div>
+    <div class="panel hidden" id="quizPanel">
+      <h2 id="quizTitle">Questions</h2>
+      <div id="questionArea"></div>
+    </div>
+  </section>
 </main>
-<footer>FC216 © 2026 — Plateforme de divertissement virtuel</footer>
 
-<script>
-let points=Number(localStorage.getItem('fc216_points'))||10000;
-let selected=null;
-let answered=false;
+<footer>FC216 © 2026 — Plateforme éducative de quiz et de compétitions virtuelles.</footer>
 
-function update(){
- document.getElementById('balance').textContent=points.toLocaleString('fr-FR');
- document.getElementById('rankpoints').textContent=points.toLocaleString('fr-FR')+' PTS';
- document.getElementById('profilepoints').textContent=points.toLocaleString('fr-FR')+' PTS';
- localStorage.setItem('fc216_points',points);
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://kxtvcwqqhpdhtpkhfsks.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Dr2xyjq__kZXbLFGgeUcdw_KI7JIlWr';
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentCompetition = null;
+let currentQuestion = null;
+
+window.showSection = function(name){
+  ['home','account','competitions'].forEach(id=>{
+    document.getElementById(id).classList.toggle('hidden',id!==name);
+  });
+  if(name==='competitions') loadCompetitions();
+  if(name==='account') refreshProfile();
+};
+
+function message(text,type='ok'){
+  const box=document.getElementById('message');
+  box.textContent=text;
+  box.className=type;
+  box.style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function showPage(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn)btn.classList.add('active');
+async function refreshProfile(){
+  const {data:{user}}=await db.auth.getUser();
+  currentUser=user;
+  const authPanel=document.getElementById('authPanel');
+  const profilePanel=document.getElementById('profilePanel');
+  const adminPanel=document.getElementById('adminPanel');
+
+  authPanel.classList.toggle('hidden',!!user);
+  profilePanel.classList.toggle('hidden',!user);
+  adminPanel.classList.add('hidden');
+
+  if(!user)return;
+
+  document.getElementById('profileEmail').textContent=user.email||'';
+  const {data,error}=await db.from('players')
+    .select('username,credits,role')
+    .eq('id',user.id).maybeSingle();
+
+  if(error){message('Impossible de charger le profil.','err');return;}
+  if(!data){message('Profil introuvable. Contactez l’administration.','err');return;}
+
+  document.getElementById('profileName').textContent=data.username;
+  document.getElementById('credits').textContent=
+    Number(data.credits).toLocaleString('fr-FR')+' CRÉDITS';
+
+  if(data.role==='admin') adminPanel.classList.remove('hidden');
 }
 
-function select(btn,value){
- if(answered)return;
- document.querySelectorAll('.choice').forEach(b=>b.classList.remove('selected'));
- btn.classList.add('selected');
- selected=value;
+window.signUp=async function(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const username=document.getElementById('username').value.trim();
+
+  if(!email||!password||!username){message('Remplissez tous les champs.','err');return;}
+  if(password.length<8){message('Le mot de passe doit contenir au moins 8 caractères.','err');return;}
+
+  const {error}=await db.auth.signUp({
+    email,password,
+    options:{
+      data:{username},
+      emailRedirectTo:'https://hamadinasraoui.github.io/fc216/'
+    }
+  });
+  if(error){message(error.message,'err');return;}
+  message('Inscription envoyée. Vérifiez votre boîte e-mail pour confirmer votre compte.');
+};
+
+window.signIn=async function(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error){message(error.message,'err');return;}
+  message('Connexion réussie.');
+  await refreshProfile();
+};
+
+window.signOut=async function(){
+  const {error}=await db.auth.signOut();
+  if(error){message(error.message,'err');return;}
+  currentUser=null;
+  message('Vous êtes déconnecté.');
+  refreshProfile();
+};
+
+window.resetPassword=async function(){
+  const email=document.getElementById('email').value.trim();
+  if(!email){message('Saisissez votre adresse e-mail.','err');return;}
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:'https://hamadinasraoui.github.io/fc216/'
+  });
+  if(error){message(error.message,'err');return;}
+  message('Si cette adresse est enregistrée, un e-mail de réinitialisation sera envoyé.');
+};
+
+window.loadCompetitions=async function(){
+  const list=document.getElementById('competitionList');
+  list.textContent='Chargement...';
+  const {data,error}=await db.from('competitions')
+    .select('id,title,description,status,created_at')
+    .eq('status','published')
+    .order('created_at',{ascending:false});
+
+  if(error){list.textContent='Impossible de charger les compétitions.';return;}
+  list.innerHTML='';
+  if(!data.length){list.textContent='Aucune compétition publiée pour le moment.';return;}
+
+  data.forEach(c=>{
+    const card=document.createElement('div');
+    card.className='card';
+    const title=document.createElement('h3');
+    title.textContent=c.title;
+    const desc=document.createElement('p');
+    desc.textContent=c.description||'';
+    const btn=document.createElement('button');
+    btn.textContent='Participer';
+    btn.onclick=()=>openCompetition(c);
+    card.append(title,desc,btn);
+    list.appendChild(card);
+  });
+};
+
+async function openCompetition(competition){
+  if(!currentUser){
+    message('Connectez-vous pour participer.','err');
+    showSection('account');
+    return;
+  }
+  currentCompetition=competition;
+  document.getElementById('quizTitle').textContent=competition.title;
+  document.getElementById('quizPanel').classList.remove('hidden');
+  document.getElementById('questionArea').textContent='Chargement des questions...';
+
+  const {data:questions,error}=await db.from('questions')
+    .select('id,question_text')
+    .eq('competition_id',competition.id)
+    .order('created_at');
+
+  if(error){document.getElementById('questionArea').textContent='Erreur de chargement.';return;}
+  if(!questions.length){document.getElementById('questionArea').textContent='Aucune question disponible.';return;}
+
+  const area=document.getElementById('questionArea');
+  area.innerHTML='';
+  for(const q of questions){
+    const {data:options,error:optionError}=await db.from('question_options')
+      .select('id,option_text').eq('question_id',q.id);
+    if(optionError)continue;
+
+    const card=document.createElement('div');
+    card.className='card';
+    const heading=document.createElement('h3');
+    heading.textContent=q.question_text;
+    card.appendChild(heading);
+
+    options.forEach(o=>{
+      const label=document.createElement('label');
+      label.className='option';
+      const radio=document.createElement('input');
+      radio.type='radio';
+      radio.name='q_'+q.id;
+      radio.value=o.id;
+      label.append(radio,document.createTextNode(o.option_text));
+      card.appendChild(label);
+    });
+
+    const submit=document.createElement('button');
+    submit.textContent='Valider ma réponse';
+    submit.onclick=()=>submitAnswer(q.id,card,submit);
+    card.appendChild(submit);
+    area.appendChild(card);
+  }
 }
 
-function answer(){
- const result=document.getElementById('result');
- if(answered){result.textContent='Vous avez déjà répondu à ce défi.';return;}
- if(!selected){result.textContent='Veuillez choisir une réponse.';return;}
- answered=true;
- if(selected==='b'){
-  points+=100;
-  result.textContent='Bravo ! Bonne réponse. +100 points virtuels.';
- }else{
-  result.textContent='Réponse incorrecte. La bonne réponse est Argentine.';
- }
- update();
+async function submitAnswer(questionId,card,button){
+  const selected=card.querySelector('input[type="radio"]:checked');
+  if(!selected){message('Choisissez une réponse.','err');return;}
+  button.disabled=true;
+
+  const {data,error}=await db.rpc('submit_fc216_answer',{
+    p_question_id:questionId,
+    p_option_id:selected.value
+  });
+
+  button.disabled=false;
+  if(error){message(error.message,'err');return;}
+
+  message('Réponse enregistrée. Consultez votre solde dans Mon compte.');
+  await refreshProfile();
 }
 
-function resetGame(){
- if(confirm('Réinitialiser les points de démonstration ?')){
-  points=10000;
-  selected=null;
-  answered=false;
-  document.getElementById('result').textContent='';
-  document.querySelectorAll('.choice').forEach(b=>b.classList.remove('selected'));
-  update();
- }
-}
-update();
+window.createCompetition=async function(){
+  const title=document.getElementById('competitionTitle').value.trim();
+  const description=document.getElementById('competitionDescription').value.trim();
+  const status=document.getElementById('competitionStatus').value;
+
+  if(!title){message('Saisissez un titre.','err');return;}
+
+  const {error}=await db.from('competitions').insert({
+    title,description,status
+  });
+  if(error){message(error.message,'err');return;}
+
+  message('Compétition créée.');
+  document.getElementById('competitionTitle').value='';
+  document.getElementById('competitionDescription').value='';
+  loadCompetitions();
+};
+
+db.auth.onAuthStateChange(()=>refreshProfile());
+refreshProfile();
 </script>
 </body>
 </html>
