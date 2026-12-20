@@ -4,325 +4,359 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FC216 — Compétitions</title>
+<title>FC216 - Compétitions</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--red:#e32636;--bg:#090909;--panel:#171717;--muted:#aaa;--white:#fff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-header{background:#111;border-bottom:2px solid var(--red);padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:27px;font-weight:900;color:var(--red);letter-spacing:2px}
-nav{display:flex;gap:10px;flex-wrap:wrap}
-button{background:var(--red);border:0;color:white;padding:11px 16px;border-radius:7px;font-weight:bold;cursor:pointer}
-button.secondary{background:#333}
-button:disabled{opacity:.5;cursor:not-allowed}
-main{max-width:1000px;margin:28px auto;padding:0 16px}
-.hero{background:linear-gradient(120deg,#26070b,#171717);padding:30px;border-radius:14px;margin-bottom:22px}
-.hero h1{font-size:32px;margin:0 0 10px}
-.red{color:var(--red)}
-.panel{background:var(--panel);padding:22px;border-radius:12px;margin:16px 0}
-input{width:100%;padding:13px;margin:7px 0 14px;background:#090909;border:1px solid #444;border-radius:7px;color:white}
-label{color:#ddd;font-size:14px}
-.hidden{display:none!important}
-.muted{color:var(--muted)}
-.credit{font-size:25px;font-weight:bold;color:#f5c542}
-.item{background:#222;padding:16px;border-radius:9px;margin:12px 0}
-.option{display:block;width:100%;text-align:left;background:#292929;margin:8px 0;border:1px solid #444}
-.option.selected{border:2px solid var(--red);background:#42151a}
-.notice{padding:12px;border-radius:7px;background:#292929;margin:12px 0}
-footer{text-align:center;color:#777;padding:30px}
+:root {
+  --red:#e32636;
+  --bg:#090909;
+  --panel:#171717;
+  --muted:#aaa;
+  --white:#fff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+header {
+  background:#111;
+  border-bottom:2px solid var(--red);
+  padding:18px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.logo {
+  font-size:27px;
+  font-weight:900;
+  color:var(--red);
+  letter-spacing:2px;
+}
+nav { display:flex; gap:8px; flex-wrap:wrap; }
+button {
+  background:var(--red);
+  border:0;
+  color:white;
+  padding:11px 16px;
+  border-radius:7px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.secondary { background:#333; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+main { max-width:1000px; margin:28px auto; padding:0 16px; }
+.hero {
+  background:linear-gradient(120deg,#26070b,#171717);
+  padding:30px;
+  border-radius:14px;
+  margin-bottom:22px;
+}
+.hero h1 { font-size:32px; margin:0 0 10px; }
+.red { color:var(--red); }
+.panel {
+  background:var(--panel);
+  padding:22px;
+  border-radius:12px;
+  margin:16px 0;
+}
+input {
+  width:100%;
+  padding:13px;
+  margin:7px 0 14px;
+  background:#090909;
+  border:1px solid #444;
+  border-radius:7px;
+  color:white;
+}
+label { color:#ddd; font-size:14px; }
+.hidden { display:none!important; }
+.muted { color:var(--muted); }
+.credit { font-size:25px; font-weight:bold; color:#f5c542; }
+.item { background:#222; padding:16px; border-radius:9px; margin:12px 0; }
+.option {
+  display:block;
+  width:100%;
+  text-align:left;
+  background:#292929;
+  margin:8px 0;
+  border:1px solid #444;
+}
+.option.selected { border:2px solid var(--red); background:#42151a; }
+.notice {
+  padding:12px;
+  border-radius:7px;
+  background:#292929;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+footer { text-align:center; color:#777; padding:30px; }
 </style>
 </head>
 <body>
+
 <header>
   <div class="logo">FC216</div>
   <nav>
     <button class="secondary" onclick="showSection('home')">Accueil</button>
     <button class="secondary" onclick="showSection('competitions')">Compétitions</button>
     <button class="secondary" onclick="showSection('profile')">Mon profil</button>
+    <button class="secondary" id="loginBtn" onclick="showSection('auth')">Connexion</button>
     <button id="logoutBtn" class="hidden" onclick="logout()">Déconnexion</button>
   </nav>
 </header>
 
 <main>
-  <section id="home">
-    <div class="hero">
-      <h1>Bienvenue sur <span class="red">FC216</span></h1>
-      <p>Défiez vos connaissances. Participez aux compétitions et gagnez des crédits virtuels.</p>
-      <button onclick="showSection('competitions')">Découvrir les compétitions</button>
-    </div>
-    <div class="panel">
-      <h2>Une plateforme de connaissances</h2>
-      <p class="muted">Participez à des quiz culturels et sportifs. Les crédits sont virtuels et n'ont aucune valeur monétaire.</p>
-    </div>
-  </section>
 
-  <section id="auth" class="hidden">
-    <div class="panel">
-      <h2 id="authTitle">Connexion</h2>
-      <div id="signupNameWrap" class="hidden">
-        <label>Nom d'utilisateur</label>
-        <input id="username" placeholder="Votre nom d'utilisateur">
-      </div>
-      <label>Adresse e-mail</label>
-      <input id="email" type="email" placeholder="exemple@email.com">
-      <label>Mot de passe</label>
-      <input id="password" type="password" placeholder="Mot de passe">
-      <button id="authSubmit" onclick="authenticate()">Se connecter</button>
-      <button class="secondary" onclick="toggleAuth()" id="authSwitch">Créer un compte</button>
-      <button class="secondary" onclick="resetPassword()">Mot de passe oublié</button>
-      <div id="authMessage" class="notice hidden"></div>
-    </div>
-  </section>
+<section id="home">
+  <div class="hero">
+    <h1>Bienvenue sur <span class="red">FC216</span></h1>
+    <p>Défiez vos connaissances et participez aux compétitions.</p>
+    <button onclick="showSection('competitions')">Découvrir les compétitions</button>
+  </div>
+  <div class="panel">
+    <h2>Une plateforme de connaissances</h2>
+    <p class="muted">
+      Participez à des quiz culturels et sportifs.
+      Les crédits sont virtuels et sans valeur monétaire.
+    </p>
+  </div>
+</section>
 
-  <section id="competitions" class="hidden">
-    <div class="panel">
-      <h2>Compétitions disponibles</h2>
-      <p class="muted">Connectez-vous pour participer aux quiz.</p>
-      <div id="competitionList">Chargement...</div>
+<section id="auth" class="hidden">
+  <div class="panel">
+    <h2 id="authTitle">Connexion</h2>
+    <div id="signupNameWrap" class="hidden">
+      <label>Nom d'utilisateur</label>
+      <input id="username" maxlength="30" placeholder="Votre nom d'utilisateur">
     </div>
-    <div id="quizArea" class="panel hidden"></div>
-  </section>
+    <label>Adresse e-mail</label>
+    <input id="email" type="email" autocomplete="email" placeholder="exemple@email.com">
+    <label>Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe">
+    <button id="authSubmit" onclick="authenticate()">Se connecter</button>
+    <button class="secondary" onclick="toggleAuth()" id="authSwitch">Créer un compte</button>
+    <button class="secondary" onclick="resetPassword()">Mot de passe oublié</button>
+    <div id="authMessage" class="notice hidden"></div>
+  </div>
+</section>
 
-  <section id="profile" class="hidden">
-    <div class="panel">
-      <h2>Mon profil</h2>
-      <p id="profileEmail" class="muted">Non connecté</p>
-      <p>Mon solde :</p>
-      <div class="credit" id="creditBalance">— CRÉDITS</div>
-      <p class="muted">Les crédits sont virtuels et ne peuvent être ni achetés ni retirés.</p>
-      <button onclick="loadProfile()">Actualiser</button>
-    </div>
-  </section>
+<section id="competitions" class="hidden">
+  <div class="panel">
+    <h2>Compétitions disponibles</h2>
+    <p class="muted">Connectez-vous pour participer aux quiz.</p>
+    <div id="competitionList">Chargement...</div>
+  </div>
+  <div id="quizArea" class="panel hidden"></div>
+</section>
+
+<section id="profile" class="hidden">
+  <div class="panel">
+    <h2>Mon profil</h2>
+    <p id="profileEmail" class="muted">Non connecté</p>
+    <p>Mon solde :</p>
+    <div class="credit" id="creditBalance">— CRÉDITS</div>
+    <p class="muted">Les crédits sont virtuels et ne peuvent être ni achetés ni retirés.</p>
+    <button onclick="loadProfile()">Actualiser</button>
+  </div>
+</section>
+
 </main>
-
 <footer>FC216 © 2026 — Culture, sport et connaissances.</footer>
+</body>
+</html>
 
 <script>
-const SUPABASE_URL = "https://kxtvcwqqhpdhtpkhfsks.supabase.co";
-const SUPABASE_KEY = "ضع_المفتاح_الجديد_هنا";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+"use strict";
+
+/* CONFIGURATION SUPABASE */
+const SUPABASE_URL =
+  "https://kxtvcwqqhpdhtpkhfsks.supabase.co";
+
+/* ضع مفتاحك العام هنا */
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+if (
+  !SUPABASE_KEY.startsWith("sb_publishable_") ||
+  /[^\x00-\xFF]/.test(SUPABASE_KEY)
+) {
+  alert("Veuillez configurer la clé publique Supabase.");
+  throw new Error("Clé Supabase invalide.");
+}
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let currentUser = null;
 let isSignup = false;
-let selectedOption = null;
-let currentQuestion = null;
 
-function showSection(id){
-  ["home","auth","competitions","profile"].forEach(x=>{
-    document.getElementById(x).classList.toggle("hidden",x!==id);
+function showSection(id) {
+  ["home", "auth", "competitions", "profile"].forEach(section => {
+    document.getElementById(section)
+      .classList.toggle("hidden", section !== id);
   });
-  if(id==="competitions") loadCompetitions();
-  if(id==="profile") loadProfile();
-  if(id==="auth") document.getElementById("authMessage").classList.add("hidden");
+
+  if (id === "competitions") loadCompetitions();
+  if (id === "profile") loadProfile();
 }
 
-function message(id,text){
-  const el=document.getElementById(id);
-  el.textContent=text;
-  el.classList.remove("hidden");
+function message(id, text) {
+  const element = document.getElementById(id);
+  element.textContent = text;
+  element.classList.remove("hidden");
 }
 
-function toggleAuth(){
-  isSignup=!isSignup;
-  document.getElementById("authTitle").textContent=isSignup?"Créer un compte":"Connexion";
-  document.getElementById("authSubmit").textContent=isSignup?"Créer mon compte":"Se connecter";
-  document.getElementById("authSwitch").textContent=isSignup?"J'ai déjà un compte":"Créer un compte";
-  document.getElementById("signupNameWrap").classList.toggle("hidden",!isSignup);
+function toggleAuth() {
+  isSignup = !isSignup;
+
+  document.getElementById("authTitle").textContent =
+    isSignup ? "Créer un compte" : "Connexion";
+
+  document.getElementById("authSubmit").textContent =
+    isSignup ? "Créer mon compte" : "Se connecter";
+
+  document.getElementById("authSwitch").textContent =
+    isSignup ? "J'ai déjà un compte" : "Créer un compte";
+
+  document.getElementById("signupNameWrap")
+    .classList.toggle("hidden", !isSignup);
+
+  document.getElementById("authMessage")
+    .classList.add("hidden");
 }
 
-async function authenticate(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  if(!email||!password){message("authMessage","Veuillez remplir l'e-mail et le mot de passe.");return;}
-  if(password.length<6){message("authMessage","Le mot de passe doit contenir au moins 6 caractères.");return;}
-  const btn=document.getElementById("authSubmit");
-  btn.disabled=true;
-  try{
-    let result;
-    if(isSignup){
-      const username=document.getElementById("username").value.trim();
-      if(!username){message("authMessage","Veuillez choisir un nom d'utilisateur.");return;}
-      result=await db.auth.signUp({
-        email,password,
-        options:{data:{username}}
+async function authenticate() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const btn = document.getElementById("authSubmit");
+
+  if (!email || !password) {
+    message("authMessage", "Veuillez remplir tous les champs.");
+    return;
+  }
+
+  if (password.length < 6) {
+    message("authMessage", "Mot de passe trop court.");
+    return;
+  }
+
+  btn.disabled = true;
+
+  try {
+    if (isSignup) {
+      const username =
+        document.getElementById("username").value.trim();
+
+      if (!username) {
+        message("authMessage", "Choisissez un nom d'utilisateur.");
+        return;
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: { username: username },
+          emailRedirectTo:
+            "https://hamadinasraoui.github.io/fc216/"
+        }
       });
-      if(result.error) throw result.error;
-      if(result.data.session){
-        currentUser=result.data.user;
+
+      if (error) throw error;
+
+      if (data.session) {
+        currentUser = data.user;
         await refreshUI();
         showSection("profile");
-      }else{
-        message("authMessage","Compte créé. Vérifiez votre e-mail pour confirmer votre inscription.");
+      } else {
+        message(
+          "authMessage",
+          "Compte créé. Vérifiez votre e-mail pour confirmer votre inscription."
+        );
       }
-    }else{
-      result=await db.auth.signInWithPassword({email,password});
-      if(result.error) throw result.error;
-      currentUser=result.data.user;
+
+    } else {
+      const { data, error } =
+        await db.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if (error) throw error;
+
+      currentUser = data.user;
       await refreshUI();
       showSection("profile");
     }
-  }catch(e){
-    message("authMessage",e.message||"Une erreur est survenue.");
-  }finally{
-    btn.disabled=false;
+
+  } catch (error) {
+    message("authMessage", error.message);
+  } finally {
+    btn.disabled = false;
   }
 }
 
-async function resetPassword(){
-  const email=document.getElementById("email").value.trim();
-  if(!email){message("authMessage","Saisissez votre adresse e-mail.");return;}
-  const {error}=await db.auth.resetPasswordForEmail(email,{
-    redirectTo:"https://hamadinasraoui.github.io/fc216/"
-  });
-  message("authMessage",error?error.message:"Si cette adresse existe, un e-mail de réinitialisation sera envoyé.");
+async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    message("authMessage", "Saisissez votre adresse e-mail.");
+    return;
+  }
+
+  try {
+    const { error } =
+      await db.auth.resetPasswordForEmail(email, {
+        redirectTo:
+          "https://hamadinasraoui.github.io/fc216/"
+      });
+
+    if (error) throw error;
+
+    message(
+      "authMessage",
+      "Si cette adresse existe, un e-mail sera envoyé."
+    );
+
+  } catch (error) {
+    message("authMessage", error.message);
+  }
 }
 
-async function logout(){
-  await db.auth.signOut();
-  currentUser=null;
+async function logout() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  currentUser = null;
   await refreshUI();
   showSection("home");
 }
 
-async function refreshUI(){
-  document.getElementById("logoutBtn").classList.toggle("hidden",!currentUser);
-  document.getElementById("profileEmail").textContent=currentUser?currentUser.email:"Non connecté";
-  if(currentUser) await loadProfile();
-  else document.getElementById("creditBalance").textContent="— CRÉDITS";
-}
+async function refreshUI() {
+  document.getElementById("logoutBtn")
+    .classList.toggle("hidden", !currentUser);
 
-async function loadProfile(){
-  if(!currentUser){
-    document.getElementById("creditBalance").textContent="Connectez-vous";
-    return;
-  }
-  const {data,error}=await db.from("players")
-    .select("username,credits")
-    .eq("id",currentUser.id)
-    .single();
-  if(error){
-    document.getElementById("creditBalance").textContent="Indisponible";
-    return;
-  }
-  document.getElementById("creditBalance").textContent=
-    Number(data.credits).toLocaleString("fr-FR")+" CRÉDITS";
-}
+  document.getElementById("loginBtn")
+    .classList.toggle("hidden", !!currentUser);
 
-async function loadCompetitions(){
-  const list=document.getElementById("competitionList");
-  document.getElementById("quizArea").classList.add("hidden");
-  if(!currentUser){
-    list.innerHTML='<div class="notice">Connectez-vous pour accéder aux compétitions.</div><button onclick="showSection(\'auth\')">Connexion / Inscription</button>';
-    return;
-  }
-  list.textContent="Chargement des compétitions...";
-  const {data,error}=await db.from("competitions")
-    .select("id,title,description,status")
-    .eq("status","published")
-    .order("created_at",{ascending:false});
-  if(error){list.textContent="Impossible de charger les compétitions.";return;}
-  if(!data||data.length===0){list.textContent="Aucune compétition publiée pour le moment.";return;}
-  list.innerHTML="";
-  data.forEach(c=>{
-    const div=document.createElement("div");
-    div.className="item";
-    const title=document.createElement("h3");
-    title.textContent=c.title;
-    const desc=document.createElement("p");
-    desc.className="muted";
-    desc.textContent=c.description||"Compétition FC216";
-    const btn=document.createElement("button");
-    btn.textContent="Participer";
-    btn.onclick=()=>loadQuestions(c.id,c.title);
-    div.append(title,desc,btn);
-    list.appendChild(div);
-  });
-}
+  document.getElementById("profileEmail").textContent =
+    currentUser ? currentUser.email : "Non connecté";
 
-async function loadQuestions(competitionId,title){
-  const area=document.getElementById("quizArea");
-  area.classList.remove("hidden");
-  area.textContent="Chargement du quiz...";
-  const {data:questions,error}=await db.from("questions")
-    .select("id,question_text")
-    .eq("competition_id",competitionId)
-    .order("created_at",{ascending:true});
-  if(error){area.textContent="Erreur lors du chargement des questions.";return;}
-  if(!questions||questions.length===0){area.textContent="Aucune question disponible.";return;}
-  area.innerHTML="";
-  const heading=document.createElement("h2");
-  heading.textContent=title;
-  area.appendChild(heading);
-  for(const q of questions){
-    const block=document.createElement("div");
-    block.className="item";
-    const question=document.createElement("h3");
-    question.textContent=q.question_text;
-    block.appendChild(question);
-    const {data:options,error:optionError}=await db.from("question_options")
-      .select("id,option_text")
-      .eq("question_id",q.id);
-    if(optionError){
-      block.append("Impossible de charger les réponses.");
-      area.appendChild(block);
-      continue;
-    }
-    const group=document.createElement("div");
-    options.forEach(o=>{
-      const b=document.createElement("button");
-      b.className="option";
-      b.textContent=o.option_text;
-      b.onclick=()=>{
-        group.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));
-        b.classList.add("selected");
-        selectedOption=o.id;
-        currentQuestion=q.id;
-        submitButton.disabled=false;
-      };
-      group.appendChild(b);
-    });
-    const submitButton=document.createElement("button");
-    submitButton.textContent="Valider ma réponse";
-    submitButton.disabled=true;
-    submitButton.onclick=()=>submitAnswer(q.id,selectedOption,submitButton);
-    block.append(group,submitButton);
-    area.appendChild(block);
+  if (currentUser) {
+    await loadProfile();
+  } else {
+    document.getElementById("creditBalance").textContent =
+      "— CRÉDITS";
   }
 }
-
-async function submitAnswer(questionId,optionId,button){
-  if(!currentUser){showSection("auth");return;}
-  if(!optionId)return;
-  button.disabled=true;
-  button.textContent="Validation...";
-  const {data,error}=await db.rpc("submit_fc216_answer",{
-    p_question_id:questionId,
-    p_option_id:optionId
-  });
-  if(error){
-    alert(error.message||"Impossible de valider la réponse.");
-    button.disabled=false;
-    button.textContent="Valider ma réponse";
-    return;
-  }
-  const result=Array.isArray(data)?data[0]:data;
-  if(result&&result.message) alert(result.message);
-  else alert("Réponse enregistrée.");
-  button.textContent="Réponse envoyée";
-  await loadProfile();
-}
-
-async function initialize(){
-  const {data}=await db.auth.getSession();
-  currentUser=data.session?data.session.user:null;
-  await refreshUI();
-  db.auth.onAuthStateChange(async(_event,session)=>{
-    currentUser=session?session.user:null;
-    await refreshUI();
-  });
-}
-initialize();
 </script>
-</body>
-</html>
