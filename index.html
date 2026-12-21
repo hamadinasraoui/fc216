@@ -360,3 +360,235 @@ async function refreshUI() {
   }
 }
 </script>
+
+/* PROFIL ET CRÉDITS */
+async function loadProfile() {
+  if (!currentUser) {
+    document.getElementById("profileEmail").textContent =
+      "Non connecté";
+    document.getElementById("creditBalance").textContent =
+      "Connectez-vous";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("players")
+    .select("username,credits")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (error) {
+    document.getElementById("creditBalance").textContent =
+      "Indisponible";
+    return;
+  }
+
+  document.getElementById("creditBalance").textContent =
+    Number(data.credits).toLocaleString("fr-FR") +
+    " CRÉDITS";
+}
+
+/* COMPÉTITIONS */
+async function loadCompetitions() {
+  const list = document.getElementById("competitionList");
+  const area = document.getElementById("quizArea");
+
+  area.classList.add("hidden");
+
+  if (!currentUser) {
+    list.textContent =
+      "Connectez-vous pour accéder aux compétitions.";
+    return;
+  }
+
+  list.textContent = "Chargement...";
+
+  const { data, error } = await db
+    .from("competitions")
+    .select("id,title,description,status")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent =
+      "Impossible de charger les compétitions.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent =
+      "Aucune compétition publiée pour le moment.";
+    return;
+  }
+
+  list.replaceChildren();
+
+  data.forEach(competition => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const title = document.createElement("h3");
+    title.textContent = competition.title;
+
+    const desc = document.createElement("p");
+    desc.className = "muted";
+    desc.textContent =
+      competition.description || "Compétition FC216";
+
+    const button = document.createElement("button");
+    button.textContent = "Participer";
+    button.onclick = () =>
+      loadQuestions(competition.id, competition.title);
+
+    div.append(title, desc, button);
+    list.appendChild(div);
+  });
+}
+
+/* QUESTIONS ET OPTIONS */
+async function loadQuestions(competitionId, title) {
+  const area = document.getElementById("quizArea");
+  area.classList.remove("hidden");
+  area.textContent = "Chargement du quiz...";
+
+  const { data: questions, error } = await db
+    .from("questions")
+    .select("id,question_text")
+    .eq("competition_id", competitionId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    area.textContent =
+      "Erreur lors du chargement des questions.";
+    return;
+  }
+
+  if (!questions || questions.length === 0) {
+    area.textContent = "Aucune question disponible.";
+    return;
+  }
+
+  area.replaceChildren();
+
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  area.appendChild(heading);
+
+  for (const question of questions) {
+    const block = document.createElement("div");
+    block.className = "item";
+
+    const questionTitle = document.createElement("h3");
+    questionTitle.textContent = question.question_text;
+    block.appendChild(questionTitle);
+
+    const { data: options, error: optionError } = await db
+      .from("question_options")
+      .select("id,option_text")
+      .eq("question_id", question.id);
+
+    if (optionError) {
+      block.append("Impossible de charger les réponses.");
+      area.appendChild(block);
+      continue;
+    }
+
+    const group = document.createElement("div");
+    let selectedOption = null;
+
+    const submitButton = document.createElement("button");
+    submitButton.textContent = "Valider ma réponse";
+    submitButton.disabled = true;
+
+    (options || []).forEach(option => {
+      const button = document.createElement("button");
+      button.className = "option";
+      button.textContent = option.option_text;
+
+      button.onclick = () => {
+        group.querySelectorAll("button").forEach(item => {
+          item.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+        selectedOption = option.id;
+        submitButton.disabled = false;
+      };
+
+      group.appendChild(button);
+    });
+
+    submitButton.onclick = () =>
+      submitAnswer(question.id, selectedOption, submitButton);
+
+    block.append(group, submitButton);
+    area.appendChild(block);
+  }
+}
+
+/* VALIDATION DES RÉPONSES */
+async function submitAnswer(questionId, optionId, button) {
+  if (!currentUser) {
+    showSection("auth");
+    return;
+  }
+
+  if (!optionId) return;
+
+  button.disabled = true;
+  button.textContent = "Validation...";
+
+  try {
+    const { data, error } = await db.rpc(
+      "submit_fc216_answer",
+      {
+        p_question_id: questionId,
+        p_option_id: optionId
+      }
+    );
+
+    if (error) throw error;
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    alert(
+      result && result.message
+        ? result.message
+        : "Réponse enregistrée."
+    );
+
+    button.textContent = "Réponse envoyée";
+    await loadProfile();
+
+  } catch (error) {
+    alert(error.message || "Erreur de validation.");
+    button.disabled = false;
+    button.textContent = "Valider ma réponse";
+  }
+}
+
+/* INITIALISATION */
+async function initialize() {
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    currentUser = data.session
+      ? data.session.user
+      : null;
+
+    await refreshUI();
+
+    db.auth.onAuthStateChange((_event, session) => {
+      currentUser = session ? session.user : null;
+      refreshUI();
+    });
+
+  } catch (error) {
+    console.error("Initialisation FC216 :", error);
+  }
+}
+
+initialize();
+
